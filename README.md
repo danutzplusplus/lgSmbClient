@@ -66,7 +66,7 @@ flowchart LR
 ### Playing a file
 
 1. The UI calls `getStreamUrl`. The service registers the file under a random token and returns `http://127.0.0.1:<port>/s/<token>/<name>`.
-2. The URL is handed to an in-app `<video>` element. The TV's media pipeline decodes it in hardware: MKV/MP4/TS, HEVC/H.264/VP9/AV1, AC3/EAC3/DTS/AAC.
+2. The URL is handed to the TV's system media player app by default, or to the in-app `<video>` element when you press Green. Either way, the TV's media pipeline decodes it in hardware: MKV/MP4/TS, HEVC/H.264/VP9/AV1, AC3/EAC3/DTS/AAC.
 3. Each HTTP `Range` request (including those for seeking) becomes a series of SMB READs, pipelined 4 deep in chunks of up to 1 MiB, with backpressure from the HTTP response.
 4. While playback runs, the app holds a `keepAlive` subscription on the service so that webOS doesn't stop the service process.
 
@@ -143,12 +143,12 @@ A thin, dependency-free vanilla JS app built for 1920×1080 and the LG remote. A
 
 **Saved servers** (`js/store.js`) live in the app's `localStorage`. A password is stored only when "Remember password" is checked. Nothing is hard-coded, as the LG store checklist requires.
 
-**Player** (`js/player.js`):
+**Playback** (`js/player.js`). Pressing **OK** on a media file opens it in the TV's **system player**. Pressing **Green** plays it in the app's **built-in player** instead.
 
-- Plays full screen in a `<video>` element, with an OSD showing the title, time, progress, buffered range, resolution and audio track.
-- Seeking: ◀▶ ±10 s, ▲▼ ±1 min, FF/RW ±30 s.
-- Yellow cycles through audio tracks via `video.audioTracks` where the TV exposes them.
-- **System player hand-off (experimental):** the Green key in a folder calls `luna://com.webos.applicationManager/launch` with `com.webos.app.mediadiscovery`, then `com.webos.app.photovideo`, passing a DLNA-renderer–style payload that points at the localhost stream URL. This API is undocumented. If the TV refuses, the app falls back to the in-app player. `appinfo.json` declares `requiredACG: ["application.launcher"]` for this call.
+- **System player (default, experimental):** OK calls `luna://com.webos.applicationManager/launch` with `com.webos.app.mediadiscovery`, then `com.webos.app.photovideo`, passing a DLNA-renderer–style payload that points at the localhost stream URL. This API is undocumented. If the TV refuses, or the app isn't running on webOS (for example in a desktop browser), it shows a toast and falls back to the built-in player. `appinfo.json` declares `requiredACG: ["application.launcher"]` for this call.
+- **Built-in player (Green):** plays full screen in a `<video>` element, with an OSD showing the title, time, progress, buffered range, resolution and audio track.
+  - Seeking: ◀▶ ±10 s, ▲▼ ±1 min, FF/RW ±30 s.
+  - Yellow cycles through audio tracks via `video.audioTracks` where the TV exposes them.
 
 ---
 
@@ -470,8 +470,8 @@ ares-log --device tv                                                      # syst
 |---|---|
 | Lists | ▲▼ move, CH± page, OK open, Back go up / exit |
 | Servers | Blue edit, Red delete |
-| Folder | Red refresh, Green play in the system player (experimental) |
-| Player | OK / Play / Pause, ◀▶ ±10 s, ▲▼ ±1 min, FF/RW ±30 s, Yellow next audio track, Back/Stop close |
+| Folder | OK open folder / play in the system player, Green play in the built-in player, Red refresh |
+| Built-in player | OK / Play / Pause, ◀▶ ±10 s, ▲▼ ±1 min, FF/RW ±30 s, Yellow next audio track, Back/Stop close |
 
 ---
 

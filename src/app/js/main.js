@@ -377,7 +377,7 @@ class DirScreen {
   }
 
   legend() {
-    return [['ok', 'Open / play'], ['green', 'Play in system player'], ['red', 'Refresh'], ['', 'Back: up']];
+    return [['ok', 'Open / play'], ['green', 'Play in built-in player'], ['red', 'Refresh'], ['', 'Back: up']];
   }
 
   render(main) {
@@ -416,7 +416,9 @@ class DirScreen {
     return (this.path.endsWith('/') ? this.path : this.path + '/') + name;
   }
 
-  open(r, external) {
+  // Plays in the TV's system player by default; inApp (Green) uses the
+  // built-in <video> player, which is also the fallback.
+  open(r, inApp) {
     const e = r.entry;
     this.focusName = e.name;
     if (e.isDir) {
@@ -429,7 +431,7 @@ class DirScreen {
     }
     App.smb(this.server, 'getStreamUrl', { share: this.share, path: this.childPath(e.name) })
       .then((res) => {
-        if (!external) {
+        if (inApp) {
           Player.play(res.url, e.name);
           return;
         }
