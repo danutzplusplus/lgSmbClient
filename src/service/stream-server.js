@@ -100,11 +100,44 @@ class Entry {
         }
     }
 
+    /**
+     * Entry for a subtitle file in the same SMB folder. Players that look
+     * for subtitles next to the video request /s/<token>/<Movie>.srt.
+     */
+    sibling(name) {
+        if (!this.siblings) this.siblings = new Map();
+        let e = this.siblings.get(name);
+        if (!e) {
+            const dir = this.opts.path.slice(0, this.opts.path.lastIndexOf('/') + 1);
+            e = new Entry(Object.assign({}, this.opts, { path: dir + name }));
+            this.siblings.set(name, e);
+        }
+        return e;
+    }
+
     close() {
         const f = this.file;
         this.file = null;
         if (f && f.conn.ready) f.conn.call((c) => c.close(f.handle)).catch(() => {});
+        if (this.siblings) for (const e of this.siblings.values()) e.close();
     }
+}
+
+const SUBTITLE_EXT = ['srt', 'vtt', 'ass', 'ssa', 'smi', 'sub'];
+
+/** Resolves the entry a request is for: the registered file or a subtitle beside it. */
+function resolveEntry(entry, rawName) {
+    if (!rawName) return entry;
+    let name;
+    try {
+        name = decodeURIComponent(rawName);
+    } catch (e) {
+        return entry;
+    }
+    const own = entry.opts.path.slice(entry.opts.path.lastIndexOf('/') + 1);
+    const ext = name.slice(name.lastIndexOf('.') + 1).toLowerCase();
+    if (name === own || /[\\/]/.test(name) || !SUBTITLE_EXT.includes(ext)) return entry;
+    return entry.sibling(name);
 }
 
 function parseRange(header, size) {
@@ -165,18 +198,19 @@ async function pipeRange(entry, file, start, end, res) {
 }
 
 async function handle(req, res) {
-    const m = /^\/s\/([0-9a-f]+)(?:\/.*)?$/.exec(req.url.split('?')[0]);
-    const entry = m && entries.get(m[1]);
-    if (!entry || (req.method !== 'GET' && req.method !== 'HEAD')) {
+    const m = /^\/s\/([0-9a-f]+)(?:\/(.*))?$/.exec(req.url.split('?')[0]);
+    const owner = m && entries.get(m[1]);
+    if (!owner || (req.method !== 'GET' && req.method !== 'HEAD')) {
         res.writeHead(404, { 'Content-Type': 'text/plain' });
         res.end('not found');
         return;
     }
-    entry.lastUsed = Date.now();
+    const entry = resolveEntry(owner, m[2]);
+    owner.lastUsed = Date.now();
     activeResponses++;
     res.once('close', () => {
         activeResponses--;
-        entry.lastUsed = Date.now();
+        owner.lastUsed = Date.now();
     });
     try {
         const file = await entry.getFile();
@@ -206,7 +240,8 @@ async function handle(req, res) {
     } catch (err) {
         console.error(`stream: ${entry.opts.path}: ${err.message}`);
         if (!res.headersSent) {
-            res.writeHead(502, { 'Content-Type': 'text/plain' });
+            const missing = (err.ntstatus >>> 0) === 0xc0000034; // STATUS_OBJECT_NAME_NOT_FOUND
+            res.writeHead(missing ? 404 : 502, { 'Content-Type': 'text/plain' });
             res.end(err.message);
         } else {
             res.destroy(err);

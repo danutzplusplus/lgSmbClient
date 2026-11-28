@@ -169,13 +169,13 @@ const Player = (() => {
     return true;
   }
 
-  /** Experimental: asks the built-in media player app to play `url`. */
-  async function playExternal(url, title) {
+  /** Experimental: asks the built-in media player app to play `url`, with an optional subtitle URL. */
+  async function playExternal(url, title, subtitleUrl) {
     if (!Luna.onWebOS) throw new Error('system player is only available on webOS');
     const payload = [{
       fullPath: url,
       artist: '',
-      subtitle: '',
+      subtitle: subtitleUrl || '',
       dlnaInfo: { flagVal: 4096, cleartextSize: '-1', contentLength: '-1', opVal: 1, protocolInfo: 'http-get:*:video/*:*', duration: 0 },
       mediaType: 'VIDEO',
       thumbnail: '',

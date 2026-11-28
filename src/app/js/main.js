@@ -34,6 +34,14 @@ function kind(entry) {
   return 'other';
 }
 
+/** Picks the .srt next to a video: "Movie.srt" first, then "Movie.<lang>.srt". */
+function findSubtitle(entries, name) {
+  const base = name.slice(0, name.length - ext(name).length - 1).toLowerCase();
+  const srts = entries.filter((e) => !e.isDir && ext(e.name) === 'srt');
+  return srts.find((e) => e.name.toLowerCase() === base + '.srt') ||
+    srts.find((e) => e.name.toLowerCase().startsWith(base + '.')) || null;
+}
+
 function fmtSize(n) {
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   let i = 0;
@@ -387,7 +395,7 @@ class DirScreen {
       .then((res) => {
         if (App.top() !== this) return;
         main.textContent = '';
-        const entries = res.entries.sort((a, b) =>
+        const entries = (this.entries = res.entries).sort((a, b) =>
           a.isDir !== b.isDir ? (a.isDir ? -1 : 1) : a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
         const icons = { dir: '🗀', video: '▶', audio: '♪', other: '·' };
         const rows = entries.map((e) => {
@@ -435,8 +443,14 @@ class DirScreen {
           Player.play(res.url, e.name);
           return;
         }
-        return Player.playExternal(res.url, e.name)
-          .then((id) => App.toast(`Opened in ${id}`))
+        const sub = r.kind === 'video' && findSubtitle(this.entries || [], e.name);
+        const subUrl = sub
+          ? App.smb(this.server, 'getStreamUrl', { share: this.share, path: this.childPath(sub.name) })
+            .then((s) => s.url, () => '')
+          : Promise.resolve('');
+        return subUrl
+          .then((subtitle) => Player.playExternal(res.url, e.name, subtitle)
+            .then((id) => App.toast(subtitle ? `Opened in ${id} with ${sub.name}` : `Opened in ${id}`)))
           .catch((err) => {
             App.toast(`System player unavailable (${err.message}); using built-in player`, true);
             Player.play(res.url, e.name);

@@ -146,6 +146,7 @@ A thin, dependency-free vanilla JS app built for 1920×1080 and the LG remote. A
 **Playback** (`js/player.js`). Pressing **OK** on a media file opens it in the TV's **system player**. Pressing **Green** plays it in the app's **built-in player** instead.
 
 - **System player (default, experimental):** OK calls `luna://com.webos.applicationManager/launch` with `com.webos.app.mediadiscovery`, then `com.webos.app.photovideo`, passing a DLNA-renderer–style payload that points at the localhost stream URL. This API is undocumented. If the TV refuses, or the app isn't running on webOS (for example in a desktop browser), it shows a toast and falls back to the built-in player. `appinfo.json` declares `requiredACG: ["application.launcher"]` for this call.
+  - **Subtitles:** a `.srt` with the same name as the video (`Movie.srt`, otherwise `Movie.<lang>.srt`) is passed to the player as a stream URL in the payload's `subtitle` field. The stream server also serves any subtitle file (`.srt`, `.vtt`, `.ass`, `.ssa`, `.smi`, `.sub`) requested next to the video URL, for example `/s/<token>/Movie.srt`, from the same SMB folder.
 - **Built-in player (Green):** plays full screen in a `<video>` element, with an OSD showing the title, time, progress, buffered range, resolution and audio track.
   - Seeking: ◀▶ ±10 s, ▲▼ ±1 min, FF/RW ±30 s.
   - Yellow cycles through audio tracks via `video.audioTracks` where the TV exposes them.
