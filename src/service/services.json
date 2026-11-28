@@ -1,0 +1,10 @@
+{
+  "id": "com.dpp.smbexplorer.service",
+  "description": "SMB client: browses NAS shares and streams files to the media player",
+  "services": [
+    {
+      "name": "com.dpp.smbexplorer.service",
+      "description": "SMB browse and stream service"
+    }
+  ]
+}

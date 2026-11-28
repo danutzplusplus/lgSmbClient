@@ -1,0 +1,14 @@
+{
+  "id": "com.dpp.smbexplorer",
+  "version": "0.1.0",
+  "vendor": "dpp",
+  "type": "web",
+  "main": "index.html",
+  "title": "SMB Explorer",
+  "icon": "img/icon.png",
+  "largeIcon": "img/largeIcon.png",
+  "bgColor": "#0f1724",
+  "resolution": "1920x1080",
+  "disableBackHistoryAPI": true,
+  "requiredACG": ["application.launcher"]
+}

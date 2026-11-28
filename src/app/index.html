@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920, height=1080">
+  <title>SMB Explorer</title>
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header id="header">
+    <div id="title">SMB Explorer</div>
+    <div id="crumbs"></div>
+    <div id="status"></div>
+  </header>
+
+  <main id="screen"></main>
+
+  <footer id="legend"></footer>
+
+  <div id="player" hidden>
+    <video id="video" preload="auto"></video>
+    <div id="osd">
+      <div id="osd-title"></div>
+      <div id="osd-bar"><div id="osd-buffer"></div><div id="osd-progress"></div></div>
+      <div id="osd-row">
+        <span id="osd-time"></span>
+        <span id="osd-info"></span>
+        <span id="osd-help">OK play/pause · ◀▶ 10s · ▲▼ 1 min · Yellow audio · Back close</span>
+      </div>
+    </div>
+    <div id="spinner" hidden></div>
+  </div>
+
+  <div id="toast" hidden></div>
+
+  <script src="js/luna.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
