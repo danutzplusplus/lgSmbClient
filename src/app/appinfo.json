@@ -1,6 +1,6 @@
 {
   "id": "com.dpp.smbexplorer",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "vendor": "dpp",
   "type": "web",
   "main": "index.html",

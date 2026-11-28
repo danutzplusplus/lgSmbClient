@@ -1,6 +1,6 @@
 {
   "name": "com.dpp.smbexplorer.service",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "SMB client service for the SMB Explorer webOS TV app",
   "main": "index.js",
   "private": true,
