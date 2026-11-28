@@ -1,0 +1,3 @@
+# Portable tools (Node 16, Node 22 + webOS CLI, webOS TV simulator).
+# Not redistributable / too large for git; see README "Toolchain".
+/kits/
