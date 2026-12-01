@@ -141,7 +141,6 @@ class ServersScreen {
       if (r.add) App.push(new ServerFormScreen(null));
       else App.connect(r.server);
     });
-    if (!servers.length) main.appendChild(h('div', 'message', 'Add your NAS to get started (host name or IP, plus SMB user and password).'));
   }
 
   onKey(code) {
